@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Espace gérant — Xoromo</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1c1930">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+header.a{background:var(--ink);color:#fff;position:sticky;top:0;z-index:50}
+header.a .wrap{display:flex;align-items:center;gap:10px;height:56px}
+header.a h1{font-family:var(--disp);font-size:19px;font-weight:600;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.a a,header.a button{color:#fff;font-size:13px;opacity:.85;text-decoration:none}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--ink);padding:0 12px 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{color:#cfc9dc;padding:8px 14px;border-radius:999px;font-weight:500;font-size:14px;white-space:nowrap}
+nav.tabs button.on{background:#fff;color:var(--ink)}
+main{padding:16px 0 100px}
+.bar{display:flex;gap:8px;margin-bottom:12px;align-items:center}
+.bar .in{flex:1}
+.it{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px;box-shadow:var(--sh);cursor:pointer}
+.it .th{width:56px;height:56px;border-radius:10px;overflow:hidden;flex:0 0 56px;background:#f1ebe0}
+.it .th img{width:100%;height:100%;object-fit:cover}
+.it .th .ph{font-size:22px}
+.it .x{flex:1;min-width:0}
+.it .x b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .x small{color:var(--muted);font-size:13px}
+.it.off{opacity:.55}
+.panel{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh);margin-bottom:14px}
+.panel h2{font-family:var(--disp);font-size:19px;font-weight:600;margin-bottom:8px}
+.panel p{color:var(--ink2);font-size:14px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stats div{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--sh)}
+.stats b{display:block;font-size:20px;font-family:var(--disp)}
+.stats small{color:var(--muted);font-size:12px}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;font-size:30px;box-shadow:0 6px 20px rgba(224,120,42,.45)}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.imgs div{width:76px;height:76px;border-radius:10px;overflow:hidden;position:relative;background:#f1ebe0}
+.imgs img{width:100%;height:100%;object-fit:cover}
+.imgs button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:12px}
+.imgs label{width:76px;height:76px;border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--muted);cursor:pointer}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.sw input{width:22px;height:22px;accent-color:var(--acc)}
+.zone{display:grid;grid-template-columns:1fr 110px 36px;gap:6px;margin-bottom:6px}
+.zone button{color:var(--bad);font-size:18px}
+.cmd{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.cmd .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.cmd ul{list-style:none;font-size:14px;color:var(--ink2);margin:8px 0}
+.cmd .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.login{max-width:380px;margin:60px auto;padding:0 16px}
+.login .panel{padding:24px}
+.mode{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.15)}
+.alerte{background:#fff4e5;border:1px solid #f3cf9d;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+code{background:#f1ebe0;padding:1px 6px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body>
+
+<div id="vLogin" class="login hidden">
+  <div class="panel">
+    <h2 style="font-size:24px">Espace gérant</h2>
+    <p id="loginTxt">Connectez-vous pour gérer la boutique.</p>
+    <form id="fLogin">
+      <label class="f" id="lEmail"><span>E-mail</span><input class="in" id="lgE" type="email" autocomplete="username"></label>
+      <label class="f"><span id="lgPL">Mot de passe</span><input class="in" id="lgP" type="password" autocomplete="current-password"></label>
+      <button class="btn acc block">Se connecter</button>
+    </form>
+    <p style="margin-top:14px;font-size:13px"><a href="index.html">← Retour à la boutique</a></p>
+  </div>
+</div>
+
+<div id="vApp" class="hidden">
+  <header class="a"><div class="wrap"><h1><span id="hNom">Xoromo</span></h1><span class="mode" id="mode"></span><a href="index.html" target="_blank">Boutique ↗</a><button id="logout">Quitter</button></div></header>
+  <nav class="tabs" id="tabs">
+    <button data-t="produits" class="on">Produits</button>
+    <button data-t="commandes">Commandes</button>
+    <button data-t="xoromo">Xoromo EGF</button>
+    <button data-t="parametres">Paramètres</button>
+    <button data-t="publier" id="tabPub">Publier</button>
+  </nav>
+  <main class="wrap" id="main"></main>
+</div>
+
+<div class="veil" id="veil"></div>
+<div class="sheet bottom" id="sEdit">
+  <div class="sheet-h"><h3 id="eT">Produit</h3><button class="icon-btn" data-close>✕</button></div>
+  <div class="sheet-b" id="eB"></div>
+  <div class="sheet-f" id="eF"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script type="module">
+import { DB, esc, prixF, uid, normaliserProduit } from "./data.js";
+
+const $ = s => document.querySelector(s);
+const S = { tab: "produits", produits: [], p: {}, commandes: [], q: "", filtreCmd: "" };
+const P = n => prixF(n, S.p.devise || "FCFA");
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2600); };
+const COULEURS = ["#e0782a","#1f7a5a","#7b4bb7","#c0392b","#2a6fb0","#a6772c","#3c3a52","#d0537a"];
+const coul = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
+const vis = p => p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : `<div class="ph" style="background:${coul(p.categorie)}">${esc((p.nom || "?").charAt(0).toUpperCase())}</div>`;
+
+/* ---------- Connexion ---------- */
+await DB.init();
+const fb = DB.mode === "firebase";
+$("#mode").textContent = fb ? "En ligne" : "Mode simple";
+if (!fb) { $("#lEmail").classList.add("hidden"); $("#lgPL").textContent = "Code gérant"; $("#lgP").type = "password"; $("#lgP").inputMode = "numeric"; }
+else $("#tabPub").classList.add("hidden");
+
+DB.surConnexion(async ok => {
+  $("#vLogin").classList.toggle("hidden", ok); $("#vApp").classList.toggle("hidden", !ok);
+  if (ok) await charger();
+});
+$("#fLogin").onsubmit = async e => {
+  e.preventDefault();
+  try { await DB.connecter($("#lgE").value.trim(), $("#lgP").value); if (!fb) location.reload(); }
+  catch (err) { toast(fb ? "E-mail ou mot de passe incorrect" : "Code incorrect"); }
+};
+$("#logout").onclick = async () => { await DB.deconnecter(); location.reload(); };
+
+async function charger() {
+  S.p = await DB.getParametres();
+  $("#hNom").textContent = S.p.nomBoutique;
+  S.produits = await DB.getProduits();
+  try { S.commandes = await DB.getCommandes(); } catch (e) { console.warn(e); S.commandes = []; }
+  rendre();
+}
+
+/* ---------- Onglets ---------- */
+$("#tabs").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; S.tab = b.dataset.t; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); rendre(); scrollTo(0, 0); };
+function rendre() { ({ produits: vProduits, commandes: vCommandes, xoromo: vXoromo, parametres: vParametres, publier: vPublier })[S.tab](); }
+
+function bandeauPublier() {
+  return DB.aDesModifsLocales() ? `<div class="alerte">⚠️ Vos modifications ne sont visibles <b>que sur ce téléphone</b>. Allez dans <b>Publier</b> pour les mettre en ligne, ou activez Firebase (voir LISEZMOI).</div>` : "";
+}
+
+/* ---------- Produits ---------- */
+function vProduits() {
+  const l = S.produits.filter(p => !S.q || (p.nom + " " + p.categorie).toLowerCase().includes(S.q.toLowerCase()))
+    .sort((a, b) => (b.actif - a.actif) || a.nom.localeCompare(b.nom, "fr"));
+  const actifs = S.produits.filter(p => p.actif).length, rupt = S.produits.filter(p => p.actif && p.stock === 0).length;
+  $("#main").innerHTML = bandeauPublier() + `
+    <div class="stats"><div><b>${actifs}</b><small>en ligne</small></div><div><b>${S.produits.length - actifs}</b><small>masqués</small></div><div><b>${rupt}</b><small>épuisés</small></div></div>
+    <div class="bar"><input class="in" id="pq" placeholder="Rechercher…" value="${esc(S.q)}"></div>
+    ${l.map(p => `<div class="it ${p.actif ? "" : "off"}" data-e="${esc(p.id)}"><div class="th">${vis(p)}</div><div class="x">
+      <b>${esc(p.nom || "(sans nom)")}</b><small>${P(p.prix)} · ${esc(p.categorie)} · ${p.stock === null ? "stock libre" : p.stock + " en stock"}</small></div>
+      ${!p.actif ? `<span class="badge grey">Masqué</span>` : p.stock === 0 ? `<span class="badge bad">Épuisé</span>` : p.vedette ? `<span class="badge">★</span>` : ""}</div>`).join("")
+      || `<div class="empty">Aucun produit. Touchez <b>+</b> pour en ajouter, ou importez depuis Xoromo EGF.</div>`}
+    <button class="fab" id="add" aria-label="Ajouter">+</button>`;
+  $("#pq").oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; vProduits(); const n = $("#pq"); n.focus(); n.setSelectionRange(pos, pos); };
+  $("#add").onclick = () => editer(null);
+  document.querySelectorAll("[data-e]").forEach(x => x.onclick = () => editer(x.dataset.e));
+}
+
+let ouvert = false;
+const ouvrir = () => { $("#sEdit").classList.add("on"); $("#veil").classList.add("on"); ouvert = true; document.body.style.overflow = "hidden"; };
+const fermer = () => { $("#sEdit").classList.remove("on"); $("#veil").classList.remove("on"); ouvert = false; document.body.style.overflow = ""; };
+document.addEventListener("click", e => { if (e.target.closest("[data-close]") || e.target === $("#veil")) fermer(); });
+
+function compresser(file, max = 700, q = 0.72) {
+  return new Promise((ok, ko) => {
+    const r = new FileReader();
+    r.onload = () => { const im = new Image(); im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height));
+      const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+      ok(c.toDataURL("image/jpeg", q));
+    }; im.onerror = ko; im.src = r.result; };
+    r.onerror = ko; r.readAsDataURL(file);
+  });
+}
+
+function editer(id) {
+  const p = id ? { ...S.produits.find(x => x.id === id) } : normaliserProduit({ nom: "", prix: 0, categorie: "", actif: true });
+  p.images = [...(p.images || [])];
+  const cats = [...new Set(S.produits.map(x => x.categorie))].sort();
+  $("#eT").textContent = id ? "Modifier le produit" : "Nouveau produit";
+  const imgs = () => {
+    $("#imgs").innerHTML = p.images.map((src, i) => `<div><img src="${esc(src)}"><button data-ri="${i}">✕</button></div>`).join("")
+      + (p.images.length < 5 ? `<label>+<input type="file" accept="image/*" multiple hidden id="fImg"></label>` : "");
+    document.querySelectorAll("[data-ri]").forEach(b => b.onclick = () => { p.images.splice(+b.dataset.ri, 1); imgs(); });
+    const f = $("#fImg"); if (f) f.onchange = async () => {
+      for (const file of [...f.files].slice(0, 5 - p.images.length)) { try { p.images.push(await compresser(file)); } catch { toast("Image illisible"); } }
+      imgs();
+    };
+  };
+  $("#eB").innerHTML = `
+    <div style="font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px">Photos (5 max, la 1ʳᵉ est la principale)</div>
+    <div class="imgs" id="imgs"></div>
+    <div class="bar"><input class="in" id="eUrl" placeholder="…ou coller le lien d'une image"><button class="btn sm ghost" id="eUrlB">Ajouter</button></div>
+    <label class="f"><span>Nom du produit *</span><input class="in" id="eNom" value="${esc(p.nom)}"></label>
+    <div class="row2">
+      <label class="f"><span>Prix (${esc(S.p.devise)}) *</span><input class="in" id="ePrix" type="number" inputmode="numeric" min="0" value="${p.prix || ""}"></label>
+      <label class="f"><span>Ancien prix (promo)</span><input class="in" id="eBarre" type="number" inputmode="numeric" min="0" value="${p.prixBarre || ""}"></label>
+    </div>
+    <div class="row2">
+      <label class="f"><span>Catégorie</span><input class="in" id="eCat" list="cats" value="${esc(p.categorie === "Divers" && !id ? "" : p.categorie)}"><datalist id="cats">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
+      <label class="f"><span>Stock (vide = illimité)</span><input class="in" id="eStock" type="number" inputmode="numeric" min="0" value="${p.stock ?? ""}"></label>
+    </div>
+    <label class="f"><span>Description</span><textarea class="in" id="eDesc" placeholder="Matière, tailles, couleurs…">${esc(p.description)}</textarea></label>
+    <div class="sw"><span>Visible sur la boutique</span><input type="checkbox" id="eActif" ${p.actif ? "checked" : ""}></div>
+    <div class="sw"><span>Mettre « À la une »</span><input type="checkbox" id="eVed" ${p.vedette ? "checked" : ""}></div>
+    ${p.xoromoId ? `<p style="font-size:12px;color:var(--muted);margin-top:8px">Lié à Xoromo EGF (réf. ${esc(p.xoromoId)})</p>` : ""}`;
+  imgs();
+  $("#eUrlB").onclick = () => { const u = $("#eUrl").value.trim(); if (/^https?:\/\//.test(u)) { p.images.push(u); $("#eUrl").value = ""; imgs(); } else toast("Lien invalide"); };
+  $("#eF").innerHTML = `<div style="display:flex;gap:8px">${id ? `<button class="btn ghost" id="eDel" style="color:var(--bad)">Supprimer</button>` : ""}<button class="btn acc" style="flex:1" id="eSave">Enregistrer</button></div>`;
+  $("#eSave").onclick = async () => {
+    Object.assign(p, {
+      nom: $("#eNom").value.trim(), prix: $("#ePrix").value, prixBarre: $("#eBarre").value || null,
+      categorie: $("#eCat").value.trim() || "Divers", stock: $("#eStock").value, description: $("#eDesc").value.trim(),
+      actif: $("#eActif").checked, vedette: $("#eVed").checked
+    });
+    if (!p.nom) return toast("Le nom est obligatoire");
+    if (!(Number(p.prix) > 0)) return toast("Indiquez un prix");
+    $("#eSave").disabled = true;
+    try { await DB.enregistrerProduit(p); S.produits = await DB.getProduits(); fermer(); vProduits(); toast("Produit enregistré ✓"); }
+    catch (e) { toast(e.message || "Erreur d'enregistrement"); $("#eSave").disabled = false; }
+  };
+  if (id) $("#eDel").onclick = async () => {
+    if (!confirm("Supprimer définitivement ce produit ?")) return;
+    await DB.supprimerProduit(id); S.produits = await DB.getProduits(); fermer(); vProduits(); toast("Produit supprimé");
+  };
+  ouvrir();
+}
+
+/* ---------- Commandes ---------- */
+const STATUTS = { nouvelle: ["Nouvelle", ""], confirmee: ["Confirmée", "ok"], livree: ["Livrée", "ok"], annulee: ["Annulée", "bad"] };
+const libPay = { livraison: "À la livraison", wave: "Wave", om: "Orange Money" };
+function vCommandes() {
+  if (!fb) {
+    $("#main").innerHTML = `<div class="panel"><h2>Commandes</h2><p>En mode simple, les commandes arrivent <b>uniquement sur votre WhatsApp</b>.</p>
+      <p>Pour les retrouver aussi ici (avec statut et mise à jour automatique du stock), activez Firebase : voir <b>LISEZMOI.md</b>, étape « Mode en ligne ».</p></div>`;
+    return;
+  }
+  const l = S.commandes.filter(c => !S.filtreCmd || c.statut === S.filtreCmd);
+  const jour = new Date().toISOString().slice(0, 10);
+  const ca = S.commandes.filter(c => c.statut === "livree").reduce((a, c) => a + c.total, 0);
+  $("#main").innerHTML = `
+    <div class="stats"><div><b>${S.commandes.filter(c => c.statut === "nouvelle").length}</b><small>nouvelles</small></div>
+      <div><b>${S.commandes.filter(c => c.date.slice(0, 10) === jour).length}</b><small>aujourd'hui</small></div>
+      <div><b style="font-size:15px">${P(ca)}</b><small>livré (total)</small></div></div>
+    <div class="bar"><select class="in" id="fc"><option value="">Toutes les commandes</option>${Object.entries(STATUTS).map(([k, v]) => `<option value="${k}" ${S.filtreCmd === k ? "selected" : ""}>${v[0]}</option>`).join("")}</select>
+    <button class="btn ghost sm" id="rf">Actualiser</button></div>
+    ${l.map(c => { const st = STATUTS[c.statut] || STATUTS.nouvelle; const tel = String(c.client.tel).replace(/\D/g, ""); const telWa = tel.length === 9 ? "221" + tel : tel;
+      return `<div class="cmd"><div class="hd"><b>${esc(c.numero)}</b><span class="badge ${st[1]}">${st[0]}</span></div>
+      <small style="color:var(--muted)">${new Date(c.date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</small>
+      <div style="margin-top:6px"><b>${esc(c.client.nom)}</b> · <a href="tel:${esc(c.client.tel)}">${esc(c.client.tel)}</a><br>
+      <span style="font-size:14px;color:var(--ink2)">${esc(c.client.zone)}${c.client.adresse ? " — " + esc(c.client.adresse) : ""}</span></div>
+      <ul>${c.articles.map(a => `<li>${a.qte} × ${esc(a.nom)} — ${P(a.prix * a.qte)}</li>`).join("")}</ul>
+      <div style="font-size:14px">Livraison ${P(c.livraison)} · <b>Total ${P(c.total)}</b> · ${libPay[c.paiement] || esc(c.paiement)}</div>
+      ${c.note ? `<div style="font-size:14px;margin-top:4px;color:var(--ink2)">📝 ${esc(c.note)}</div>` : ""}
+      <div class="act">
+        ${c.statut === "nouvelle" ? `<button class="btn sm acc" data-s="confirmee" data-n="${esc(c.numero)}">Confirmer</button>` : ""}
+        ${c.statut === "confirmee" ? `<button class="btn sm" data-s="livree" data-n="${esc(c.numero)}">Marquer livrée</button>` : ""}
+        <a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${telWa}?text=${encodeURIComponent("Bonjour " + c.client.nom + ", votre commande " + c.numero + " chez " + S.p.nomBoutique + " est bien reçue.")}">WhatsApp</a>
+        ${c.statut !== "annulee" && c.statut !== "livree" ? `<button class="btn sm ghost" data-s="annulee" data-n="${esc(c.numero)}">Annuler</button>` : ""}
+      </div></div>`; }).join("") || `<div class="empty">Aucune commande pour le moment.</div>`}`;
+  $("#fc").onchange = e => { S.filtreCmd = e.target.value; vCommandes(); };
+  $("#rf").onclick = async () => { S.commandes = await DB.getCommandes(); vCommandes(); toast("À jour"); };
+  document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => statut(b.dataset.n, b.dataset.s));
+}
+
+async function statut(numero, s) {
+  const c = S.commandes.find(x => x.numero === numero); if (!c) return;
+  if (s === "annulee" && !confirm("Annuler cette commande ?")) return;
+  const patch = { statut: s };
+  // Le stock est déduit à la confirmation, et remis si une commande confirmée est annulée.
+  const sens = (s === "confirmee" && !c.stockDeduit) ? -1 : (s === "annulee" && c.stockDeduit) ? 1 : 0;
+  if (sens) {
+    const maj = [];
+    c.articles.forEach(a => { const p = S.produits.find(x => x.id === a.id); if (p && p.stock !== null) { p.stock = Math.max(0, p.stock + sens * a.qte); maj.push(p); } });
+    if (maj.length) await DB.enregistrerPlusieurs(maj);
+    patch.stockDeduit = sens === -1;
+  }
+  await DB.majCommande(numero, patch); Object.assign(c, patch);
+  vCommandes(); toast(STATUTS[s][0] + (sens === -1 ? " · stock mis à jour" : ""));
+}
+
+/* ---------- Import Xoromo EGF ---------- */
+const CLE_EGF = "boutique-produits-v2";
+function trouverListe(d) {
+  if (typeof d === "string") { try { d = JSON.parse(d); } catch { return null; } }
+  if (Array.isArray(d)) return d;
+  if (d && typeof d === "object") {
+    for (const k of [CLE_EGF, "produits", "products", "stock", "articles"]) if (d[k]) { const r = trouverListe(d[k]); if (r) return r; }
+    if (d.data) return trouverListe(d.data);
+    for (const v of Object.values(d)) if (Array.isArray(v) && v.length && typeof v[0] === "object" && (v[0].nom || v[0].name || v[0].designation)) return v;
+  }
+  return null;
+}
+const pick = (o, ks) => { for (const k of ks) if (o[k] !== undefined && o[k] !== null && o[k] !== "") return o[k]; return undefined; };
+function depuisEGF(x) {
+  let prix = pick(x, ["prixDetail", "prix_detail", "prixVenteDetail", "prixVente", "prix_vente", "pv", "prix", "price", "prixUnitaire"]);
+  if (prix === undefined) { const k = Object.keys(x).find(k => /prix|price/i.test(k) && !/achat|gros|revient|cost/i.test(k)); if (k) prix = x[k]; }
+  return {
+    xoromoId: String(pick(x, ["id", "code", "ref", "reference", "sku"]) ?? (pick(x, ["nom", "name", "designation"]) || "")),
+    nom: String(pick(x, ["nom", "name", "designation", "libelle", "produit"]) || "").trim(),
+    prix: Number(String(prix ?? 0).replace(/[^\d.]/g, "")) || 0,
+    stock: pick(x, ["stock", "quantite", "qte", "quantity", "qty", "stockActuel"]),
+    categorie: pick(x, ["categorie", "category", "famille", "rayon"]) || "Divers",
+    image: pick(x, ["image", "photo", "img"])
+  };
+}
+
+function vXoromo() {
+  let local = null; try { local = trouverListe(localStorage.getItem(CLE_EGF)); } catch {}
+  const lies = S.produits.filter(p => p.xoromoId).length;
+  $("#main").innerHTML = `
+    <div class="panel"><h2>Importer depuis Xoromo EGF</h2>
+      <p>Récupérez les produits de votre appli de gestion de stock : nom, prix de détail, stock et catégorie. Les photos et descriptions s'ajoutent ensuite ici.</p>
+      ${local ? `<div class="alerte" style="background:#e1f3ea;border-color:#a9d9c1">✅ <b>${local.length} produits</b> trouvés dans Xoromo EGF sur ce téléphone.</div>`
+        : `<div class="alerte">Xoromo EGF n'a pas été trouvé sur ce téléphone à cette adresse. Utilisez plutôt un <b>fichier de sauvegarde</b> (Xoromo EGF › Sauvegarde) ci-dessous.</div>`}
+      <div class="sw"><span>Publier directement les nouveaux produits</span><input type="checkbox" id="xPub"></div>
+      <div class="sw"><span>Mettre à jour prix et stock des produits déjà liés</span><input type="checkbox" id="xMaj" checked></div>
+      <div style="display:grid;gap:8px;margin-top:12px">
+        ${local ? `<button class="btn acc block" id="xLocal">Importer depuis Xoromo EGF</button>` : ""}
+        <label class="btn ghost block">Choisir un fichier de sauvegarde (.json)<input type="file" accept=".json,application/json,text/plain" hidden id="xFile"></label>
+      </div>
+    </div>
+    <div class="panel"><h2>Produits liés</h2><p><b>${lies}</b> produit(s) de la boutique sont liés à Xoromo EGF. Relancez l'import quand vous voulez pour resynchroniser les prix et le stock.</p>
+      <p style="font-size:13px">Par défaut, les nouveaux produits arrivent <b>masqués</b> : ajoutez-leur une photo puis rendez-les visibles dans l'onglet Produits.</p></div>`;
+  const go = async liste => {
+    if (!liste || !liste.length) return toast("Aucun produit trouvé dans ce fichier");
+    const pub = $("#xPub").checked, maj = $("#xMaj").checked;
+    let n = 0, m = 0; const out = [];
+    for (const x of liste) {
+      const e = depuisEGF(x); if (!e.nom) continue;
+      const ex = S.produits.find(p => p.xoromoId && p.xoromoId === e.xoromoId) || S.produits.find(p => p.nom.toLowerCase() === e.nom.toLowerCase());
+      const stock = e.stock === undefined ? null : Math.max(0, Number(e.stock) || 0);
+      if (ex) { if (maj) { out.push({ ...ex, prix: e.prix || ex.prix, stock, xoromoId: e.xoromoId }); m++; } }
+      else { out.push({ id: uid(), nom: e.nom, prix: e.prix, stock, categorie: e.categorie, images: e.image && /^(https?:|data:image)/.test(e.image) ? [e.image] : [], actif: pub && e.prix > 0, xoromoId: e.xoromoId }); n++; }
+    }
+    try { await DB.enregistrerPlusieurs(out); } catch (er) { return toast("Erreur : " + er.message); }
+    S.produits = await DB.getProduits(); vXoromo();
+    toast(`${n} ajouté(s), ${m} mis à jour`);
+  };
+  if (local) $("#xLocal").onclick = () => go(local);
+  $("#xFile").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { go(trouverListe(await f.text())); } catch { toast("Fichier illisible"); } };
+}
+
+/* ---------- Paramètres ---------- */
+function vParametres() {
+  const p = S.p; const zones = (p.zones || []).map(z => ({ ...z }));
+  const champ = (id, lab, val, extra = "") => `<label class="f"><span>${lab}</span><input class="in" id="${id}" value="${esc(val ?? "")}" ${extra}></label>`;
+  $("#main").innerHTML = bandeauPublier() + `
+    <div class="panel"><h2>Boutique</h2>
+      ${champ("pNom", "Nom de la boutique", p.nomBoutique)}${champ("pSlogan", "Slogan", p.slogan)}${champ("pAnn", "Bandeau d'annonce (haut de page)", p.annonce)}
+      ${champ("pFb", "Lien de la page Facebook", p.facebook, 'placeholder="https://facebook.com/…"')}${champ("pMail", "E-mail", p.email, 'type="email"')}</div>
+    <div class="panel"><h2>Commandes & paiement</h2>
+      ${champ("pWa", "Numéro WhatsApp qui reçoit les commandes (avec 221)", p.whatsapp, 'inputmode="tel"')}
+      ${champ("pWave", "Numéro Wave", p.waveNumero, 'inputmode="tel"')}
+      ${champ("pWaveL", "Lien de paiement Wave Business (optionnel)", p.waveLien, 'placeholder="https://pay.wave.com/m/…"')}
+      ${champ("pOm", "Numéro Orange Money", p.orangeMoneyNumero, 'inputmode="tel"')}
+      <div class="sw"><span>Accepter le paiement à la livraison</span><input type="checkbox" id="pLiv" ${p.paiementLivraison !== false ? "checked" : ""}></div>
+      <p style="font-size:12px;margin-top:6px">Laissez un numéro vide pour masquer ce moyen de paiement.</p></div>
+    <div class="panel"><h2>Zones de livraison</h2><div id="zones"></div>
+      <button class="btn ghost sm" id="zAdd">+ Ajouter une zone</button>
+      <label class="f" style="margin-top:14px"><span>Livraison offerte à partir de (0 = jamais)</span><input class="in" id="pGrat" type="number" inputmode="numeric" value="${p.livraisonGratuiteDes || 0}"></label></div>
+    <button class="btn acc block" id="pSave">Enregistrer les paramètres</button>`;
+  const rz = () => {
+    $("#zones").innerHTML = zones.map((z, i) => `<div class="zone"><input class="in" data-zn="${i}" value="${esc(z.nom)}" placeholder="Zone"><input class="in" data-zp="${i}" type="number" inputmode="numeric" value="${z.prix}"><button data-zd="${i}">✕</button></div>`).join("");
+    document.querySelectorAll("[data-zn]").forEach(x => x.oninput = () => zones[x.dataset.zn].nom = x.value);
+    document.querySelectorAll("[data-zp]").forEach(x => x.oninput = () => zones[x.dataset.zp].prix = Number(x.value) || 0);
+    document.querySelectorAll("[data-zd]").forEach(x => x.onclick = () => { zones.splice(+x.dataset.zd, 1); rz(); });
+  };
+  rz();
+  $("#zAdd").onclick = () => { zones.push({ nom: "", prix: 0 }); rz(); };
+  $("#pSave").onclick = async () => {
+    const v = id => $(id).value.trim();
+    const n = { ...p, nomBoutique: v("#pNom") || "Xoromo", slogan: v("#pSlogan"), annonce: v("#pAnn"), facebook: v("#pFb"), email: v("#pMail"),
+      whatsapp: v("#pWa").replace(/\D/g, ""), waveNumero: v("#pWave").replace(/\D/g, ""), waveLien: v("#pWaveL"), orangeMoneyNumero: v("#pOm").replace(/\D/g, ""),
+      paiementLivraison: $("#pLiv").checked, livraisonGratuiteDes: Number(v("#pGrat")) || 0, zones: zones.filter(z => z.nom.trim()) };
+    if (n.whatsapp.length < 9) return toast("Numéro WhatsApp invalide");
+    if (!n.zones.length) return toast("Ajoutez au moins une zone");
+    await DB.enregistrerParametres(n); S.p = n; $("#hNom").textContent = n.nomBoutique; toast("Paramètres enregistrés ✓"); vParametres();
+  };
+}
+
+/* ---------- Publier (mode simple) ---------- */
+function vPublier() {
+  $("#main").innerHTML = `<div class="panel"><h2>Mettre en ligne vos modifications</h2>
+    <p>En mode simple, la boutique lit le fichier <code>catalogue.json</code>. Après vos changements :</p>
+    <p>1. Touchez <b>Télécharger catalogue.json</b>.<br>2. Sur GitHub, ouvrez votre dépôt › dossier <code>boutique</code> › <b>Add file › Upload files</b>, choisissez le fichier téléchargé et validez (<b>Commit changes</b>).<br>3. Après 1 à 2 minutes, tous les clients voient les nouveautés.</p>
+    <button class="btn acc block" id="dl">Télécharger catalogue.json</button>
+    <button class="btn ghost block" style="margin-top:8px" id="oubli">Annuler mes modifications locales</button></div>
+    <div class="panel"><h2>Plus simple : le mode en ligne</h2><p>Avec Firebase (gratuit, vous avez déjà le projet « xoromo-egf »), chaque modification est visible immédiatement, sans fichier à envoyer, et les commandes arrivent dans l'onglet Commandes. Voir <b>LISEZMOI.md</b>.</p></div>`;
+  $("#dl").onclick = async () => {
+    const data = await DB.exporterCatalogue();
+    const b = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "catalogue.json"; a.click();
+    toast("Fichier téléchargé");
+  };
+  $("#oubli").onclick = async () => { if (!confirm("Revenir au catalogue en ligne et perdre les modifications de ce téléphone ?")) return; DB.oublierModifsLocales(); await charger(); toast("Modifications annulées"); };
+}
+</script>
+</body>
+</html>

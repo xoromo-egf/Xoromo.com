@@ -1,0 +1,11 @@
+{
+  "parametres": {},
+  "produits": [
+    { "id": "exemple-1", "nom": "Boubou brodé homme (exemple)", "prix": 25000, "prixBarre": 30000, "categorie": "Vêtements", "description": "Produit d'exemple à remplacer dans l'espace admin. Tissu bazin, broderie fine, tailles M à XXL.", "images": [], "stock": 8, "actif": true, "vedette": true },
+    { "id": "exemple-2", "nom": "Robe wax femme (exemple)", "prix": 18000, "categorie": "Vêtements", "description": "Produit d'exemple. Coupe ajustée, tissu wax 100 % coton.", "images": [], "stock": 5, "actif": true, "vedette": true },
+    { "id": "exemple-3", "nom": "Sandales cuir (exemple)", "prix": 12000, "categorie": "Chaussures", "description": "Produit d'exemple. Cuir artisanal, pointures 38 à 45.", "images": [], "stock": 12, "actif": true },
+    { "id": "exemple-4", "nom": "Parfum oriental 50 ml (exemple)", "prix": 9500, "categorie": "Beauté", "description": "Produit d'exemple. Notes de oud et de vanille.", "images": [], "stock": 2, "actif": true },
+    { "id": "exemple-5", "nom": "Sac à main tressé (exemple)", "prix": 15000, "prixBarre": 17500, "categorie": "Accessoires", "description": "Produit d'exemple. Fait main, plusieurs coloris.", "images": [], "stock": null, "actif": true },
+    { "id": "exemple-6", "nom": "Encens thiouraye 250 g (exemple)", "prix": 3000, "categorie": "Beauté", "description": "Produit d'exemple. Parfum maison traditionnel.", "images": [], "stock": 0, "actif": true }
+  ]
+}

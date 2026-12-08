@@ -1,0 +1,9 @@
+{
+  "name": "Xoromo — Boutique en ligne",
+  "short_name": "Xoromo",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fbf6ee",
+  "theme_color": "#1c1930",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
