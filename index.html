@@ -96,6 +96,14 @@ footer .bas a{color:#9c97ad;text-decoration:none}
 .qty button{width:40px;height:40px;font-size:20px;font-weight:600}
 .qty span{min-width:30px;text-align:center;font-weight:600}
 .share{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.opt{margin:14px 0 4px;padding:2px;border-radius:12px}
+.opt.err{outline:2px solid var(--bad);outline-offset:4px}
+.opt-t{font-size:14px;color:var(--ink2);margin-bottom:8px}
+.opt-t b{color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.o{min-width:46px;padding:9px 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.o.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.sw{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.18);flex:0 0 16px}
 .dots{display:flex;justify-content:center;gap:5px;margin-top:8px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
 
@@ -194,7 +202,7 @@ footer .bas a{color:#9c97ad;text-decoration:none}
 
 <script src="config.js"></script>
 <script type="module">
-import { DB, esc, prixF } from "./data.js";
+import { DB, esc, prixF, teinte } from "./data.js";
 
 const $ = s => document.querySelector(s);
 const S = { produits: [], p: {}, cat: "", q: "", tri: "", panier: [], etape: 1, client: {}, derniere: null };
@@ -230,6 +238,18 @@ function appliquerParams() {
     + (p.facebook ? `<br><a href="${esc(p.facebook)}" target="_blank" rel="noopener">Notre page Facebook</a>` : "");
 }
 
+const aOptions = p => (p.typeTaille && p.tailles.length) || p.couleurs.length;
+const libTaille = p => p.typeTaille === "pointure" ? "Pointure" : "Taille";
+function libOptions(p) {
+  const a = [];
+  if (p.typeTaille && p.tailles.length) a.push(p.typeTaille === "pointure" ? "pointure" : "taille");
+  if (p.couleurs.length) a.push("couleur");
+  return a.join(" / ");
+}
+const pastille = c => { const h = teinte(c); return h ? `<i class="sw" style="background:${h}"></i>` : ""; };
+const detailOpt = l => [l.taille, l.couleur].filter(Boolean).join(" · ");
+const cle = (id, t, c) => [id, t || "", c || ""].join("|");
+
 function carte(p) {
   const out = !dispo(p);
   const tag = out ? `<span class="badge bad tag">Épuisé</span>`
@@ -239,7 +259,8 @@ function carte(p) {
     <div class="im">${visuel(p)}${tag}</div>
     <div class="bd"><div class="nm">${esc(p.nom)}</div>
       <div class="pr">${P(p.prix)}${p.prixBarre > p.prix ? `<s>${P(p.prixBarre)}</s>` : ""}</div>
-      <button class="add" data-add="${esc(p.id)}" ${out ? "disabled" : ""}>${out ? "Indisponible" : "Ajouter"}</button>
+      ${aOptions(p) && !out ? `<button class="add" data-open="${esc(p.id)}">Choisir</button>`
+        : `<button class="add" data-add="${esc(p.id)}" ${out ? "disabled" : ""}>${out ? "Indisponible" : "Ajouter"}</button>`}
     </div></div>`;
 }
 
@@ -287,6 +308,10 @@ function ficheProduit(id) {
       <h2>${esc(p.nom)}</h2>
       <div class="pp">${P(p.prix)}${p.prixBarre > p.prix ? `<s>${P(p.prixBarre)}</s>` : ""}</div>
       <div style="margin-top:6px">${!dispo(p) ? `<span class="badge bad">Épuisé</span>` : p.stock === null ? `<span class="badge ok">Disponible</span>` : `<span class="badge ok">${p.stock} en stock</span>`}</div>
+      ${p.typeTaille && p.tailles.length ? `<div class="opt"><div class="opt-t">${libTaille(p)} : <b id="selT">à choisir</b></div>
+        <div class="opts">${p.tailles.map(t => `<button class="o" data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>` : ""}
+      ${p.couleurs.length ? `<div class="opt"><div class="opt-t">Couleur : <b id="selC">à choisir</b></div>
+        <div class="opts">${p.couleurs.map(c => `<button class="o" data-c="${esc(c)}">${pastille(c)}${esc(c)}</button>`).join("")}</div></div>` : ""}
       ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
       <div class="share">
         <a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Partager WhatsApp</a>
@@ -294,6 +319,16 @@ function ficheProduit(id) {
         <button class="btn ghost sm" id="cpLien">Copier le lien</button>
       </div>
     </div></div>`;
+  const sel = { taille: p.typeTaille && p.tailles.length === 1 ? p.tailles[0] : "", couleur: p.couleurs.length === 1 ? p.couleurs[0] : "" };
+  const majSel = () => {
+    document.querySelectorAll("#prodB [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === sel.taille));
+    document.querySelectorAll("#prodB [data-c]").forEach(b => b.classList.toggle("on", b.dataset.c === sel.couleur));
+    if ($("#selT")) $("#selT").textContent = sel.taille || "à choisir";
+    if ($("#selC")) $("#selC").textContent = sel.couleur || "à choisir";
+  };
+  document.querySelectorAll("#prodB [data-t]").forEach(b => b.onclick = () => { sel.taille = b.dataset.t; b.closest(".opt").classList.remove("err"); majSel(); });
+  document.querySelectorAll("#prodB [data-c]").forEach(b => b.onclick = () => { sel.couleur = b.dataset.c; b.closest(".opt").classList.remove("err"); majSel(); });
+  majSel();
   const majF = () => {
     $("#prodF").innerHTML = dispo(p)
       ? `<div style="display:flex;gap:10px;align-items:center"><div class="qty"><button id="qm">−</button><span>${qte}</span><button id="qp">+</button></div>
@@ -302,7 +337,11 @@ function ficheProduit(id) {
     if (!dispo(p)) return;
     $("#qm").onclick = () => { qte = Math.max(1, qte - 1); majF(); };
     $("#qp").onclick = () => { qte = Math.min(qteMax(p), qte + 1); majF(); };
-    $("#addP").onclick = () => { ajouter(p.id, qte); fermer(); };
+    $("#addP").onclick = () => {
+      if (p.typeTaille && p.tailles.length && !sel.taille) { toast(`Choisissez la ${libTaille(p).toLowerCase()}`); $("#selT").closest(".opt").classList.add("err"); return; }
+      if (p.couleurs.length && !sel.couleur) { toast("Choisissez la couleur"); $("#selC").closest(".opt").classList.add("err"); return; }
+      if (ajouter(p.id, qte, sel)) fermer();
+    };
   };
   majF();
   $("#cpLien").onclick = () => { navigator.clipboard?.writeText(lien).then(() => toast("Lien copié"), () => toast(lien)); };
@@ -310,18 +349,20 @@ function ficheProduit(id) {
   history.replaceState(null, "", "#produit=" + encodeURIComponent(p.id));
 }
 
-function ajouter(id, n = 1) {
-  const p = S.produits.find(x => x.id === id); if (!p || !dispo(p)) return;
-  const l = S.panier.find(x => x.id === id);
-  const deja = l ? l.qte : 0;
-  const q = Math.min(qteMax(p), deja + n);
-  if (q === deja) { toast("Stock maximum atteint"); return; }
-  if (l) l.qte = q; else S.panier.push({ id, qte: q });
-  savePanier(); toast("Ajouté au panier ✓");
+function ajouter(id, n = 1, opt = {}) {
+  const p = S.produits.find(x => x.id === id); if (!p || !dispo(p)) return false;
+  const k = cle(id, opt.taille, opt.couleur);
+  const l = S.panier.find(x => (x.k || cle(x.id)) === k);
+  const totalProduit = S.panier.filter(x => x.id === id).reduce((a, x) => a + x.qte, 0);
+  const possible = Math.max(0, qteMax(p) - totalProduit);
+  const ajout = Math.min(n, possible);
+  if (!ajout) { toast("Stock maximum atteint"); return false; }
+  if (l) l.qte += ajout; else S.panier.push({ k, id, qte: ajout, taille: opt.taille || "", couleur: opt.couleur || "" });
+  savePanier(); toast("Ajouté au panier ✓"); return true;
 }
 
 function lignesPanier() {
-  return S.panier.map(l => ({ ...l, p: S.produits.find(x => x.id === l.id) }))
+  return S.panier.map(l => ({ ...l, k: l.k || cle(l.id), p: S.produits.find(x => x.id === l.id) }))
     .filter(l => l.p && l.p.actif && dispo(l.p)).map(l => ({ ...l, qte: Math.min(l.qte, qteMax(l.p)) }));
 }
 function majCnt() { const n = S.panier.reduce((a, l) => a + l.qte, 0); $("#cnt").textContent = n || ""; }
@@ -351,9 +392,9 @@ function panier() {
   if (S.etape === 1) {
     $("#cartT").textContent = "Mon panier";
     B.innerHTML = steps(1) + L.map(l => `<div class="li"><div class="th">${visuel(l.p)}</div><div class="x">
-        <b>${esc(l.p.nom)}</b><small>${P(l.p.prix)}</small>
+        <b>${esc(l.p.nom)}</b>${detailOpt(l) ? `<small style="display:block;color:var(--ink2)">${esc(detailOpt(l))}</small>` : ""}<small>${P(l.p.prix)}</small>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
-          <div class="qty"><button data-m="${esc(l.id)}">−</button><span>${l.qte}</span><button data-pl="${esc(l.id)}">+</button></div>
+          <div class="qty"><button data-m="${esc(l.k)}">−</button><span>${l.qte}</span><button data-pl="${esc(l.k)}">+</button></div>
           <b>${P(l.p.prix * l.qte)}</b></div></div></div>`).join("")
       + (S.p.livraisonGratuiteDes > 0 ? `<p style="margin-top:12px;font-size:13px;color:var(--ok)">${st >= S.p.livraisonGratuiteDes ? "🎉 Livraison offerte !" : "Plus que " + P(S.p.livraisonGratuiteDes - st) + " pour la livraison offerte."}</p>` : "");
     F.innerHTML = `<div class="tot big"><span>Sous-total</span><span>${P(st)}</span></div>
@@ -404,7 +445,7 @@ function panier() {
     const cmd = {
       numero, date: d.toISOString(),
       client: { nom: c.nom, tel: c.tel, zone: t.z.nom, adresse: c.adresse || "" },
-      articles: t.L.map(l => ({ id: l.p.id, nom: l.p.nom, prix: l.p.prix, qte: l.qte })),
+      articles: t.L.map(l => ({ id: l.p.id, nom: l.p.nom, prix: l.p.prix, qte: l.qte, taille: l.taille || "", couleur: l.couleur || "" })),
       sousTotal: t.st, livraison: t.liv, total: t.total,
       paiement: c.paiement, note: c.note || ""
     };
@@ -418,7 +459,7 @@ const libPay = { livraison: "Paiement à la livraison", wave: "Wave", om: "Orang
 function messageWA(c) {
   const P2 = n => P(n);
   return `*Nouvelle commande ${c.numero}*\n\n`
-    + c.articles.map(a => `• ${a.qte} × ${a.nom} — ${P2(a.prix * a.qte)}`).join("\n")
+    + c.articles.map(a => `• ${a.qte} × ${a.nom}${detailOpt(a) ? " (" + detailOpt(a) + ")" : ""} — ${P2(a.prix * a.qte)}`).join("\n")
     + `\n\nSous-total : ${P2(c.sousTotal)}\nLivraison (${c.client.zone}) : ${c.livraison ? P2(c.livraison) : "offerte"}\n*Total : ${P2(c.total)}*\n\n`
     + `Nom : ${c.client.nom}\nTéléphone : ${c.client.tel}\n` + (c.client.adresse ? `Adresse : ${c.client.adresse}\n` : "")
     + `Paiement : ${libPay[c.paiement] || c.paiement}` + (c.note ? `\nNote : ${c.note}` : "");
@@ -450,10 +491,11 @@ document.addEventListener("click", e => {
   const t = e.target;
   if (t.closest("[data-close]") || t === $("#veil")) { if (S.etape === 3) { S.etape = 1; S.derniere = null; } return fermer(); }
   const add = t.closest("[data-add]"); if (add) { e.stopPropagation(); return ajouter(add.dataset.add); }
+  const op = t.closest("[data-open]"); if (op) return ficheProduit(op.dataset.open);
   const card = t.closest(".card"); if (card) return ficheProduit(card.dataset.id);
   const ch = t.closest("[data-cat]"); if (ch) { S.cat = ch.dataset.cat; rendre(); return; }
-  const m = t.closest("[data-m]"); if (m) { const l = S.panier.find(x => x.id === m.dataset.m); if (l) { l.qte--; if (l.qte < 1) S.panier = S.panier.filter(x => x !== l); savePanier(); panier(); } return; }
-  const pl = t.closest("[data-pl]"); if (pl) { ajouter(pl.dataset.pl); panier(); return; }
+  const m = t.closest("[data-m]"); if (m) { const l = S.panier.find(x => (x.k || cle(x.id)) === m.dataset.m); if (l) { l.qte--; if (l.qte < 1) S.panier = S.panier.filter(x => x !== l); savePanier(); panier(); } return; }
+  const pl = t.closest("[data-pl]"); if (pl) { const l = S.panier.find(x => (x.k || cle(x.id)) === pl.dataset.pl); if (l) ajouter(l.id, 1, l); panier(); return; }
   const cp = t.closest("[data-copy]"); if (cp) { navigator.clipboard?.writeText(cp.dataset.copy).then(() => toast("Numéro copié")); return; }
 });
 $("#btnCart").onclick = () => { if (!S.derniere) S.etape = 1; panier(); ouvrir("#sCart"); };

@@ -13,6 +13,24 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+function listeOptions(v) {
+  if (typeof v === "string") v = v.split(",");
+  if (!Array.isArray(v)) return [];
+  const vu = new Set();
+  return v.map(x => String(x).trim()).filter(x => x && !vu.has(x.toLowerCase()) && vu.add(x.toLowerCase()));
+}
+
+/* Couleurs reconnues pour afficher une pastille */
+export const TEINTES = {
+  "noir": "#111", "blanc": "#fff", "gris": "#9a9aa0", "rouge": "#d0312d", "bordeaux": "#6d1a2a",
+  "rose": "#f19cbb", "fuchsia": "#d4237a", "orange": "#f08a24", "jaune": "#f5cf2b", "beige": "#e3cfa8",
+  "crème": "#f6edd9", "creme": "#f6edd9", "marron": "#7a4a26", "chocolat": "#4b2b17", "camel": "#c19a6b",
+  "kaki": "#7d7b4f", "vert": "#2e8b57", "vert olive": "#708238", "turquoise": "#2bb3b1", "bleu": "#2a6fb0",
+  "bleu ciel": "#87c4ea", "bleu marine": "#1b2a4a", "marine": "#1b2a4a", "violet": "#7b4bb7", "mauve": "#b49bd3",
+  "doré": "#d4af37", "dore": "#d4af37", "or": "#d4af37", "argenté": "#c0c0c8", "argent": "#c0c0c8"
+};
+export const teinte = nom => TEINTES[String(nom).toLowerCase().trim()] || null;
+
 export function normaliserProduit(p) {
   return {
     id: p.id || uid(),
@@ -26,6 +44,9 @@ export function normaliserProduit(p) {
     actif: p.actif !== false,
     vedette: !!p.vedette,
     ordre: Number(p.ordre) || 0,
+    typeTaille: ["taille", "pointure"].includes(p.typeTaille) ? p.typeTaille : "",
+    tailles: listeOptions(p.tailles),
+    couleurs: listeOptions(p.couleurs),
     xoromoId: p.xoromoId || null,
     maj: p.maj || Date.now()
   };

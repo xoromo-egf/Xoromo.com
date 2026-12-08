@@ -42,8 +42,14 @@ main{padding:16px 0 100px}
 .imgs img{width:100%;height:100%;object-fit:cover}
 .imgs button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:12px}
 .imgs label{width:76px;height:76px;border-radius:10px;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--muted);cursor:pointer}
-.sw{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
-.sw input{width:22px;height:22px;accent-color:var(--acc)}
+.sw-r{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.sw-r input{width:22px;height:22px;accent-color:var(--acc)}
+.opt-b{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.opt-b .lbl{font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:8px}
+.chips-a{display:flex;flex-wrap:wrap;gap:6px}
+.o{padding:7px 11px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.o.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.sw{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
 .zone{display:grid;grid-template-columns:1fr 110px 36px;gap:6px;margin-bottom:6px}
 .zone button{color:var(--bad);font-size:18px}
 .cmd{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
@@ -94,7 +100,7 @@ code{background:#f1ebe0;padding:1px 6px;border-radius:5px;font-size:13px}
 
 <script src="config.js"></script>
 <script type="module">
-import { DB, esc, prixF, uid, normaliserProduit } from "./data.js";
+import { DB, esc, prixF, uid, normaliserProduit, teinte } from "./data.js";
 
 const $ = s => document.querySelector(s);
 const S = { tab: "produits", produits: [], p: {}, commandes: [], q: "", filtreCmd: "" };
@@ -147,7 +153,7 @@ function vProduits() {
     <div class="stats"><div><b>${actifs}</b><small>en ligne</small></div><div><b>${S.produits.length - actifs}</b><small>masqués</small></div><div><b>${rupt}</b><small>épuisés</small></div></div>
     <div class="bar"><input class="in" id="pq" placeholder="Rechercher…" value="${esc(S.q)}"></div>
     ${l.map(p => `<div class="it ${p.actif ? "" : "off"}" data-e="${esc(p.id)}"><div class="th">${vis(p)}</div><div class="x">
-      <b>${esc(p.nom || "(sans nom)")}</b><small>${P(p.prix)} · ${esc(p.categorie)} · ${p.stock === null ? "stock libre" : p.stock + " en stock"}</small></div>
+      <b>${esc(p.nom || "(sans nom)")}</b><small>${P(p.prix)} · ${esc(p.categorie)} · ${p.stock === null ? "stock libre" : p.stock + " en stock"}${p.tailles.length || p.couleurs.length ? " · " + [p.tailles.length ? p.tailles.length + (p.typeTaille === "pointure" ? " pointures" : " tailles") : "", p.couleurs.length ? p.couleurs.length + " couleurs" : ""].filter(Boolean).join(", ") : ""}</small></div>
       ${!p.actif ? `<span class="badge grey">Masqué</span>` : p.stock === 0 ? `<span class="badge bad">Épuisé</span>` : p.vedette ? `<span class="badge">★</span>` : ""}</div>`).join("")
       || `<div class="empty">Aucun produit. Touchez <b>+</b> pour en ajouter, ou importez depuis Xoromo EGF.</div>`}
     <button class="fab" id="add" aria-label="Ajouter">+</button>`;
@@ -201,19 +207,58 @@ function editer(id) {
       <label class="f"><span>Catégorie</span><input class="in" id="eCat" list="cats" value="${esc(p.categorie === "Divers" && !id ? "" : p.categorie)}"><datalist id="cats">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
       <label class="f"><span>Stock (vide = illimité)</span><input class="in" id="eStock" type="number" inputmode="numeric" min="0" value="${p.stock ?? ""}"></label>
     </div>
+    <div class="opt-b">
+      <label class="f" style="margin-bottom:8px"><span>Tailles ou pointures</span>
+        <select class="in" id="eType"><option value="">Aucune</option><option value="taille">Tailles (vêtements)</option><option value="pointure">Pointures (chaussures)</option></select></label>
+      <div id="zT"></div>
+    </div>
+    <div class="opt-b">
+      <div class="lbl">Couleurs disponibles</div>
+      <div id="zC"></div>
+    </div>
     <label class="f"><span>Description</span><textarea class="in" id="eDesc" placeholder="Matière, tailles, couleurs…">${esc(p.description)}</textarea></label>
-    <div class="sw"><span>Visible sur la boutique</span><input type="checkbox" id="eActif" ${p.actif ? "checked" : ""}></div>
-    <div class="sw"><span>Mettre « À la une »</span><input type="checkbox" id="eVed" ${p.vedette ? "checked" : ""}></div>
+    <div class="sw-r"><span>Visible sur la boutique</span><input type="checkbox" id="eActif" ${p.actif ? "checked" : ""}></div>
+    <div class="sw-r"><span>Mettre « À la une »</span><input type="checkbox" id="eVed" ${p.vedette ? "checked" : ""}></div>
     ${p.xoromoId ? `<p style="font-size:12px;color:var(--muted);margin-top:8px">Lié à Xoromo EGF (réf. ${esc(p.xoromoId)})</p>` : ""}`;
   imgs();
+  // ---- Tailles / pointures / couleurs ----
+  const PRESETS = { taille: ["XS", "S", "M", "L", "XL", "XXL", "3XL", "Taille unique"], pointure: ["35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46"] };
+  const COUL = ["Noir", "Blanc", "Gris", "Rouge", "Bordeaux", "Rose", "Orange", "Jaune", "Beige", "Marron", "Vert", "Kaki", "Bleu", "Bleu marine", "Violet", "Doré", "Argenté"];
+  p.tailles = [...(p.tailles || [])]; p.couleurs = [...(p.couleurs || [])];
+  $("#eType").value = p.typeTaille || "";
+  const has = (arr, v) => arr.some(x => x.toLowerCase() === v.toLowerCase());
+  const toggle = (arr, v) => { const i = arr.findIndex(x => x.toLowerCase() === v.toLowerCase()); i >= 0 ? arr.splice(i, 1) : arr.push(v); };
+  const sw = c => { const h = teinte(c); return h ? `<i class="sw" style="background:${h}"></i>` : ""; };
+  const bloc = (zone, arr, presets, ph, avecPastille) => {
+    const autres = arr.filter(v => !has(presets, v));
+    zone.innerHTML = `<div class="chips-a">${presets.map(v => `<button type="button" class="o ${has(arr, v) ? "on" : ""}" data-v="${esc(v)}">${avecPastille ? sw(v) : ""}${esc(v)}</button>`).join("")}
+      ${autres.map(v => `<button type="button" class="o on" data-v="${esc(v)}">${avecPastille ? sw(v) : ""}${esc(v)} ✕</button>`).join("")}</div>
+      <div class="bar" style="margin:8px 0 0"><input class="in" placeholder="${ph}"><button type="button" class="btn sm ghost">Ajouter</button></div>`;
+    zone.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { toggle(arr, b.dataset.v); bloc(zone, arr, presets, ph, avecPastille); });
+    const inp = zone.querySelector("input"), go = () => { inp.value.split(",").map(x => x.trim()).filter(Boolean).forEach(v => { if (!has(arr, v)) arr.push(v); }); bloc(zone, arr, presets, ph, avecPastille); };
+    zone.querySelector(".bar button").onclick = go;
+    inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+  };
+  const rendreT = () => {
+    const t = $("#eType").value;
+    if (!t) { $("#zT").innerHTML = ""; return; }
+    if (p.typeTaille && p.typeTaille !== t) p.tailles = [];
+    p.typeTaille = t;
+    bloc($("#zT"), p.tailles, PRESETS[t], t === "pointure" ? "Autre pointure (ex : 47, 30)" : "Autre taille (ex : 2 ans, 42, XXXL)", false);
+  };
+  $("#eType").onchange = rendreT; rendreT();
+  bloc($("#zC"), p.couleurs, COUL, "Autre couleur (ex : Wax bleu, Imprimé)", true);
   $("#eUrlB").onclick = () => { const u = $("#eUrl").value.trim(); if (/^https?:\/\//.test(u)) { p.images.push(u); $("#eUrl").value = ""; imgs(); } else toast("Lien invalide"); };
   $("#eF").innerHTML = `<div style="display:flex;gap:8px">${id ? `<button class="btn ghost" id="eDel" style="color:var(--bad)">Supprimer</button>` : ""}<button class="btn acc" style="flex:1" id="eSave">Enregistrer</button></div>`;
   $("#eSave").onclick = async () => {
     Object.assign(p, {
       nom: $("#eNom").value.trim(), prix: $("#ePrix").value, prixBarre: $("#eBarre").value || null,
       categorie: $("#eCat").value.trim() || "Divers", stock: $("#eStock").value, description: $("#eDesc").value.trim(),
-      actif: $("#eActif").checked, vedette: $("#eVed").checked
+      actif: $("#eActif").checked, vedette: $("#eVed").checked,
+      typeTaille: $("#eType").value
     });
+    if (!p.typeTaille) p.tailles = [];
+    if (p.typeTaille && !p.tailles.length) return toast(`Cochez au moins une ${p.typeTaille}, ou choisissez « Aucune »`);
     if (!p.nom) return toast("Le nom est obligatoire");
     if (!(Number(p.prix) > 0)) return toast("Indiquez un prix");
     $("#eSave").disabled = true;
@@ -250,7 +295,7 @@ function vCommandes() {
       <small style="color:var(--muted)">${new Date(c.date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</small>
       <div style="margin-top:6px"><b>${esc(c.client.nom)}</b> · <a href="tel:${esc(c.client.tel)}">${esc(c.client.tel)}</a><br>
       <span style="font-size:14px;color:var(--ink2)">${esc(c.client.zone)}${c.client.adresse ? " — " + esc(c.client.adresse) : ""}</span></div>
-      <ul>${c.articles.map(a => `<li>${a.qte} × ${esc(a.nom)} — ${P(a.prix * a.qte)}</li>`).join("")}</ul>
+      <ul>${c.articles.map(a => `<li>${a.qte} × ${esc(a.nom)}${a.taille || a.couleur ? ` <b>(${esc([a.taille, a.couleur].filter(Boolean).join(" · "))})</b>` : ""} — ${P(a.prix * a.qte)}</li>`).join("")}</ul>
       <div style="font-size:14px">Livraison ${P(c.livraison)} · <b>Total ${P(c.total)}</b> · ${libPay[c.paiement] || esc(c.paiement)}</div>
       ${c.note ? `<div style="font-size:14px;margin-top:4px;color:var(--ink2)">📝 ${esc(c.note)}</div>` : ""}
       <div class="act">
@@ -314,8 +359,8 @@ function vXoromo() {
       <p>Récupérez les produits de votre appli de gestion de stock : nom, prix de détail, stock et catégorie. Les photos et descriptions s'ajoutent ensuite ici.</p>
       ${local ? `<div class="alerte" style="background:#e1f3ea;border-color:#a9d9c1">✅ <b>${local.length} produits</b> trouvés dans Xoromo EGF sur ce téléphone.</div>`
         : `<div class="alerte">Xoromo EGF n'a pas été trouvé sur ce téléphone à cette adresse. Utilisez plutôt un <b>fichier de sauvegarde</b> (Xoromo EGF › Sauvegarde) ci-dessous.</div>`}
-      <div class="sw"><span>Publier directement les nouveaux produits</span><input type="checkbox" id="xPub"></div>
-      <div class="sw"><span>Mettre à jour prix et stock des produits déjà liés</span><input type="checkbox" id="xMaj" checked></div>
+      <div class="sw-r"><span>Publier directement les nouveaux produits</span><input type="checkbox" id="xPub"></div>
+      <div class="sw-r"><span>Mettre à jour prix et stock des produits déjà liés</span><input type="checkbox" id="xMaj" checked></div>
       <div style="display:grid;gap:8px;margin-top:12px">
         ${local ? `<button class="btn acc block" id="xLocal">Importer depuis Xoromo EGF</button>` : ""}
         <label class="btn ghost block">Choisir un fichier de sauvegarde (.json)<input type="file" accept=".json,application/json,text/plain" hidden id="xFile"></label>
@@ -355,7 +400,7 @@ function vParametres() {
       ${champ("pWave", "Numéro Wave", p.waveNumero, 'inputmode="tel"')}
       ${champ("pWaveL", "Lien de paiement Wave Business (optionnel)", p.waveLien, 'placeholder="https://pay.wave.com/m/…"')}
       ${champ("pOm", "Numéro Orange Money", p.orangeMoneyNumero, 'inputmode="tel"')}
-      <div class="sw"><span>Accepter le paiement à la livraison</span><input type="checkbox" id="pLiv" ${p.paiementLivraison !== false ? "checked" : ""}></div>
+      <div class="sw-r"><span>Accepter le paiement à la livraison</span><input type="checkbox" id="pLiv" ${p.paiementLivraison !== false ? "checked" : ""}></div>
       <p style="font-size:12px;margin-top:6px">Laissez un numéro vide pour masquer ce moyen de paiement.</p></div>
     <div class="panel"><h2>Zones de livraison</h2><div id="zones"></div>
       <button class="btn ghost sm" id="zAdd">+ Ajouter une zone</button>
