@@ -24,7 +24,7 @@ window.XOROMO_CONFIG = {
   /* ---------- 2. Code admin du mode simple ----------
      Utilisé seulement si Firebase n'est pas rempli.
      Avec Firebase, on se connecte avec e-mail + mot de passe. */
-  codeAdmin: "1234",
+  codeAdmin: "1727",
 
   /* ---------- 3. Paramètres par défaut ----------
      Modifiables ensuite dans Admin > Paramètres. */
