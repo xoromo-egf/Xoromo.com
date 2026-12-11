@@ -417,7 +417,8 @@ function panier() {
     <label class="f"><span>Téléphone *</span><input class="in" id="cTel" type="tel" inputmode="tel" value="${esc(c.tel || "")}" placeholder="77 000 00 00" autocomplete="tel"></label>
     <label class="f"><span>Zone de livraison *</span><select class="in" id="cZone"><option value="">Choisir…</option>
       ${(p.zones || []).map((zz, i) => `<option value="${i}" ${String(c.zone) === String(i) ? "selected" : ""}>${esc(zz.nom)} — ${Number(zz.prix) ? P(zz.prix) : "gratuit"}</option>`).join("")}</select></label>
-    <label class="f"><span>Adresse / point de repère</span><input class="in" id="cAdr" value="${esc(c.adresse || "")}" placeholder="Quartier, rue, repère…"></label>
+    ${z && z.adresseLibre ? `<label class="f"><span>Ville et adresse exacte *</span><textarea class="in" id="cVille" rows="2" placeholder="Ex : Thiès, quartier Médina Fall, près de la grande mosquée">${esc(c.ville || "")}</textarea></label>` : ""}
+    <label class="f"><span>${z && z.adresseLibre ? "Autre précision (facultatif)" : "Adresse / point de repère"}</span><input class="in" id="cAdr" value="${esc(c.adresse || "")}" placeholder="Quartier, rue, repère…"></label>
     <div style="font-size:13px;font-weight:600;color:var(--ink2);margin:6px 0">Paiement</div>
     ${z && z.livraisonOK === false && p.paiementLivraison !== false ? `<div class="box" style="margin:0 0 10px;font-size:14px;background:var(--acc-l);border-color:#f3cf9d">ℹ️ Pour <b>${esc(z.nom)}</b>, le paiement se fait <b>avant l'expédition</b> par Wave ou Orange Money.</div>` : ""}
     ${modes.length ? `<div class="paym">${modes.map(([v, t]) => `<label><input type="radio" name="pay" value="${v}" ${c.paiement === v ? "checked" : ""}> ${t}</label>`).join("")}</div>`
@@ -431,8 +432,9 @@ function panier() {
   const lire = () => {
     c.nom = $("#cNom").value.trim(); c.tel = $("#cTel").value.trim(); c.zone = $("#cZone").value;
     c.adresse = $("#cAdr").value.trim(); c.note = $("#cNote").value.trim();
+    if ($("#cVille")) c.ville = $("#cVille").value.trim();
     c.paiement = (document.querySelector("input[name=pay]:checked") || {}).value || c.paiement;
-    localStorage.setItem("xoromo-client", JSON.stringify({ nom: c.nom, tel: c.tel, zone: c.zone, adresse: c.adresse }));
+    localStorage.setItem("xoromo-client", JSON.stringify({ nom: c.nom, tel: c.tel, zone: c.zone, adresse: c.adresse, ville: c.ville || "" }));
   };
   $("#cZone").onchange = () => { lire(); panier(); };
   $("#back1").onclick = () => { lire(); S.etape = 1; panier(); };
@@ -442,13 +444,14 @@ function panier() {
     if (c.tel.replace(/\D/g, "").length < 8) return toast("Numéro de téléphone invalide"), $("#cTel").focus();
     if (c.zone === "") return toast("Choisissez une zone de livraison"), $("#cZone").focus();
     if (!modes.length) return toast("Aucun paiement possible pour cette zone");
+    if ($("#cVille") && c.ville.length < 3) return toast("Écrivez votre ville et votre adresse exacte"), $("#cVille").focus();
     $("#valider").disabled = true; $("#valider").textContent = "Envoi…";
     const t = totaux();
     const d = new Date();
     const numero = "XO-" + d.toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000);
     const cmd = {
       numero, date: d.toISOString(),
-      client: { nom: c.nom, tel: c.tel, zone: t.z.nom, adresse: c.adresse || "" },
+      client: { nom: c.nom, tel: c.tel, zone: t.z.nom, ville: t.z.adresseLibre ? (c.ville || "") : "", adresse: c.adresse || "" },
       articles: t.L.map(l => ({ id: l.p.id, nom: l.p.nom, prix: l.p.prix, qte: l.qte, taille: l.taille || "", couleur: l.couleur || "" })),
       sousTotal: t.st, livraison: t.liv, total: t.total,
       paiement: c.paiement, note: c.note || ""
@@ -465,7 +468,7 @@ function messageWA(c) {
   return `*Nouvelle commande ${c.numero}*\n\n`
     + c.articles.map(a => `• ${a.qte} × ${a.nom}${detailOpt(a) ? " (" + detailOpt(a) + ")" : ""} — ${P2(a.prix * a.qte)}`).join("\n")
     + `\n\nSous-total : ${P2(c.sousTotal)}\nLivraison (${c.client.zone}) : ${c.livraison ? P2(c.livraison) : "offerte"}\n*Total : ${P2(c.total)}*\n\n`
-    + `Nom : ${c.client.nom}\nTéléphone : ${c.client.tel}\n` + (c.client.adresse ? `Adresse : ${c.client.adresse}\n` : "")
+    + `Nom : ${c.client.nom}\nTéléphone : ${c.client.tel}\n` + (c.client.ville ? `Ville / adresse exacte : ${c.client.ville}\n` : "") + (c.client.adresse ? `${c.client.ville ? "Précision" : "Adresse"} : ${c.client.adresse}\n` : "")
     + `Paiement : ${libPay[c.paiement] || c.paiement}` + (c.note ? `\nNote : ${c.note}` : "");
 }
 
