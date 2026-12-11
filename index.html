@@ -12,7 +12,8 @@
 <link rel="canonical" href="https://xoromo.com/">
 <meta name="theme-color" content="#1c1930">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg" type="image/svg+xml" id="favicon">
+<link rel="apple-touch-icon" href="icon.svg" id="appleIcon">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -21,6 +22,7 @@
 header.top{position:sticky;top:0;z-index:50;background:rgba(251,246,238,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:10px;height:64px}
 .logo{font-family:var(--disp);font-weight:700;font-size:24px;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo img{height:40px;max-width:150px;object-fit:contain;border-radius:8px}
 .logo i{width:30px;height:30px;border-radius:9px;background:var(--acc);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:18px}
 .search{flex:1;max-width:380px;position:relative;display:none}
 .search input{width:100%;padding:10px 14px 10px 38px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-size:15px;outline:none}
@@ -137,7 +139,7 @@ footer .bas a{color:#9c97ad;text-decoration:none}
 
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#" id="logo"><i>X</i><span id="logoNom">Xoromo</span></a>
+    <a class="logo" href="#" id="logo"><i id="logoI">X</i><img id="logoImg" class="hidden" alt=""><span id="logoNom">Xoromo</span></a>
     <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Rechercher un produit…"></label>
     <button class="icon-btn" id="btnSearchM" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="icon-btn" id="btnCart" aria-label="Panier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span class="cnt" id="cnt"></span></button>
@@ -171,7 +173,7 @@ footer .bas a{color:#9c97ad;text-decoration:none}
 <footer>
   <div class="wrap">
     <div class="cols">
-      <div><h4 id="fNom">Xoromo</h4><p id="fSlogan"></p>
+      <div><img id="fLogo" class="hidden" alt="" style="height:56px;max-width:180px;object-fit:contain;margin-bottom:10px;background:#fff;border-radius:10px;padding:4px"><h4 id="fNom">Xoromo</h4><p id="fSlogan"></p>
         <div class="pay"><span>Wave</span><span>Orange Money</span><span>Paiement à la livraison</span></div></div>
       <div><h4>Contact</h4><p id="fContact"></p></div>
       <div><h4>Comment commander ?</h4><p>1. Ajoutez vos articles au panier<br>2. Choisissez votre zone de livraison<br>3. Envoyez la commande sur WhatsApp<br>4. Nous vous livrons</p></div>
@@ -227,7 +229,13 @@ function appliquerParams() {
   const p = S.p;
   document.title = `${p.nomBoutique} — Boutique en ligne`;
   ["#logoNom", "#fNom", "#bNom"].forEach(s => $(s).textContent = p.nomBoutique);
-  $("#logo i").textContent = (p.nomBoutique || "X").charAt(0).toUpperCase();
+  $("#logoI").textContent = (p.nomBoutique || "X").charAt(0).toUpperCase();
+  if (p.logo) {
+    $("#logoImg").src = p.logo; $("#logoImg").alt = p.nomBoutique; $("#logoImg").classList.remove("hidden"); $("#logoI").classList.add("hidden");
+    $("#logoNom").classList.toggle("hidden", p.logoAvecNom === false);
+    $("#fLogo").src = p.logo; $("#fLogo").alt = p.nomBoutique; $("#fLogo").classList.remove("hidden");
+    $("#favicon").href = p.logo; $("#favicon").removeAttribute("type"); $("#appleIcon").href = p.logo;
+  }
   $("#slogan").textContent = p.slogan || ""; $("#fSlogan").textContent = p.slogan || "";
   $("#annonce").textContent = p.annonce || ""; $("#annonce").classList.toggle("hidden", !p.annonce);
   $("#annee").textContent = new Date().getFullYear();

@@ -396,6 +396,15 @@ function vParametres() {
   const champ = (id, lab, val, extra = "") => `<label class="f"><span>${lab}</span><input class="in" id="${id}" value="${esc(val ?? "")}" ${extra}></label>`;
   $("#main").innerHTML = bandeauPublier() + `
     <div class="panel"><h2>Boutique</h2>
+      <div class="lbl" style="font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:6px">Logo</div>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">
+        <div id="lgPrev" style="width:84px;height:84px;border-radius:12px;border:1.5px dashed var(--line);display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;flex:0 0 84px">${p.logo ? `<img src="${esc(p.logo)}" style="width:100%;height:100%;object-fit:contain">` : `<span style="color:var(--muted);font-size:12px">Aucun</span>`}</div>
+        <div style="display:grid;gap:6px;flex:1">
+          <label class="btn sm ghost">${p.logo ? "Changer le logo" : "Choisir le logo"}<input type="file" accept="image/*" hidden id="lgFile"></label>
+          ${p.logo ? `<button type="button" class="btn sm ghost" id="lgDel" style="color:var(--bad)">Retirer le logo</button>` : ""}
+        </div>
+      </div>
+      <div class="sw-r" style="border-top:0;padding-top:0"><span>Afficher le nom à côté du logo</span><input type="checkbox" id="pAvecNom" ${p.logoAvecNom !== false ? "checked" : ""}></div>
       ${champ("pNom", "Nom de la boutique", p.nomBoutique)}${champ("pSlogan", "Slogan", p.slogan)}${champ("pAnn", "Bandeau d'annonce (haut de page)", p.annonce)}
       ${champ("pFb", "Lien de la page Facebook", p.facebook, 'placeholder="https://facebook.com/…"')}${champ("pMail", "E-mail", p.email, 'type="email"')}</div>
     <div class="panel"><h2>Commandes & paiement</h2>
@@ -422,10 +431,23 @@ function vParametres() {
     document.querySelectorAll("[data-zd]").forEach(x => x.onclick = () => { zones.splice(+x.dataset.zd, 1); rz(); });
   };
   rz();
+  let logo = p.logo || "";
+  $("#lgFile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      logo = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
+        const k = Math.min(1, 320 / Math.max(im.width, im.height)); const c = document.createElement("canvas");
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        ok(c.toDataURL("image/png")); }; im.onerror = ko; im.src = r.result; }; r.onerror = ko; r.readAsDataURL(f); });
+      $("#lgPrev").innerHTML = `<img src="${logo}" style="width:100%;height:100%;object-fit:contain">`;
+      toast("Logo prêt : touchez « Enregistrer les paramètres »");
+    } catch { toast("Image illisible"); }
+  };
+  if ($("#lgDel")) $("#lgDel").onclick = () => { logo = ""; $("#lgPrev").innerHTML = `<span style="color:var(--muted);font-size:12px">Aucun</span>`; toast("Touchez « Enregistrer » pour confirmer"); };
   $("#zAdd").onclick = () => { zones.push({ nom: "", prix: 0, livraisonOK: true, adresseLibre: false }); rz(); };
   $("#pSave").onclick = async () => {
     const v = id => $(id).value.trim();
-    const n = { ...p, nomBoutique: v("#pNom") || "Xoromo", slogan: v("#pSlogan"), annonce: v("#pAnn"), facebook: v("#pFb"), email: v("#pMail"),
+    const n = { ...p, logo, logoAvecNom: $("#pAvecNom").checked, nomBoutique: v("#pNom") || "Xoromo", slogan: v("#pSlogan"), annonce: v("#pAnn"), facebook: v("#pFb"), email: v("#pMail"),
       whatsapp: v("#pWa").replace(/\D/g, ""), waveNumero: v("#pWave").replace(/\D/g, ""), waveLien: v("#pWaveL"), orangeMoneyNumero: v("#pOm").replace(/\D/g, ""),
       paiementLivraison: $("#pLiv").checked, livraisonGratuiteDes: Number(v("#pGrat")) || 0, zones: zones.filter(z => z.nom.trim()) };
     if (n.whatsapp.length < 9) return toast("Numéro WhatsApp invalide");
