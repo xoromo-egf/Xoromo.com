@@ -50,7 +50,9 @@ main{padding:16px 0 100px}
 .o{padding:7px 11px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
 .o.on{border-color:var(--ink);background:var(--ink);color:#fff}
 .sw{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
-.zone{display:grid;grid-template-columns:1fr 110px 36px;gap:6px;margin-bottom:6px}
+.zone{display:grid;grid-template-columns:1fr 92px 30px 30px;gap:6px;margin-bottom:6px;align-items:center}
+.zone.zh small{font-size:12px;font-weight:600;color:var(--ink2);text-align:center}.zone.zh small:first-child{text-align:left}
+.zone .zl{width:22px;height:22px;accent-color:var(--acc);justify-self:center}
 .zone button{color:var(--bad);font-size:18px}
 .cmd{background:var(--card);border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
 .cmd .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
@@ -407,13 +409,16 @@ function vParametres() {
       <label class="f" style="margin-top:14px"><span>Livraison offerte à partir de (0 = jamais)</span><input class="in" id="pGrat" type="number" inputmode="numeric" value="${p.livraisonGratuiteDes || 0}"></label></div>
     <button class="btn acc block" id="pSave">Enregistrer les paramètres</button>`;
   const rz = () => {
-    $("#zones").innerHTML = zones.map((z, i) => `<div class="zone"><input class="in" data-zn="${i}" value="${esc(z.nom)}" placeholder="Zone"><input class="in" data-zp="${i}" type="number" inputmode="numeric" value="${z.prix}"><button data-zd="${i}">✕</button></div>`).join("");
+    $("#zones").innerHTML = `<div class="zone zh"><small>Zone</small><small>Prix</small><small title="Paiement à la livraison">💵</small><span></span></div>`
+      + zones.map((z, i) => `<div class="zone"><input class="in" data-zn="${i}" value="${esc(z.nom)}" placeholder="Zone"><input class="in" data-zp="${i}" type="number" inputmode="numeric" value="${z.prix}"><input type="checkbox" class="zl" data-zl="${i}" ${z.livraisonOK !== false ? "checked" : ""} title="Paiement à la livraison"><button data-zd="${i}">✕</button></div>`).join("")
+      + `<p style="font-size:12px;margin:6px 0 10px">💵 coché = le client peut payer à la livraison dans cette zone. Décoché = paiement Wave / Orange Money obligatoire avant l'envoi.</p>`;
+    document.querySelectorAll("[data-zl]").forEach(x => x.onchange = () => zones[x.dataset.zl].livraisonOK = x.checked);
     document.querySelectorAll("[data-zn]").forEach(x => x.oninput = () => zones[x.dataset.zn].nom = x.value);
     document.querySelectorAll("[data-zp]").forEach(x => x.oninput = () => zones[x.dataset.zp].prix = Number(x.value) || 0);
     document.querySelectorAll("[data-zd]").forEach(x => x.onclick = () => { zones.splice(+x.dataset.zd, 1); rz(); });
   };
   rz();
-  $("#zAdd").onclick = () => { zones.push({ nom: "", prix: 0 }); rz(); };
+  $("#zAdd").onclick = () => { zones.push({ nom: "", prix: 0, livraisonOK: true }); rz(); };
   $("#pSave").onclick = async () => {
     const v = id => $(id).value.trim();
     const n = { ...p, nomBoutique: v("#pNom") || "Xoromo", slogan: v("#pSlogan"), annonce: v("#pAnn"), facebook: v("#pFb"), email: v("#pMail"),

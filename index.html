@@ -407,7 +407,8 @@ function panier() {
   $("#cartT").textContent = "Livraison & paiement";
   const c = S.client, p = S.p;
   const modes = [];
-  if (p.paiementLivraison !== false) modes.push(["livraison", "💵 Paiement à la livraison"]);
+  const livOK = p.paiementLivraison !== false && (!z || z.livraisonOK !== false);
+  if (livOK) modes.push(["livraison", "💵 Paiement à la livraison"]);
   if (p.waveNumero || p.waveLien) modes.push(["wave", "🌊 Wave"]);
   if (p.orangeMoneyNumero) modes.push(["om", "🟠 Orange Money"]);
   if (!modes.some(m => m[0] === c.paiement)) c.paiement = modes[0] ? modes[0][0] : "livraison";
@@ -418,7 +419,9 @@ function panier() {
       ${(p.zones || []).map((zz, i) => `<option value="${i}" ${String(c.zone) === String(i) ? "selected" : ""}>${esc(zz.nom)} — ${Number(zz.prix) ? P(zz.prix) : "gratuit"}</option>`).join("")}</select></label>
     <label class="f"><span>Adresse / point de repère</span><input class="in" id="cAdr" value="${esc(c.adresse || "")}" placeholder="Quartier, rue, repère…"></label>
     <div style="font-size:13px;font-weight:600;color:var(--ink2);margin:6px 0">Paiement</div>
-    <div class="paym">${modes.map(([v, t]) => `<label><input type="radio" name="pay" value="${v}" ${c.paiement === v ? "checked" : ""}> ${t}</label>`).join("")}</div>
+    ${z && z.livraisonOK === false && p.paiementLivraison !== false ? `<div class="box" style="margin:0 0 10px;font-size:14px;background:var(--acc-l);border-color:#f3cf9d">ℹ️ Pour <b>${esc(z.nom)}</b>, le paiement se fait <b>avant l'expédition</b> par Wave ou Orange Money.</div>` : ""}
+    ${modes.length ? `<div class="paym">${modes.map(([v, t]) => `<label><input type="radio" name="pay" value="${v}" ${c.paiement === v ? "checked" : ""}> ${t}</label>`).join("")}</div>`
+      : `<div class="box" style="margin:0 0 10px;font-size:14px">Aucun moyen de paiement disponible pour cette zone. Contactez-nous sur WhatsApp.</div>`}
     <label class="f"><span>Note (taille, couleur, heure de livraison…)</span><textarea class="in" id="cNote">${esc(c.note || "")}</textarea></label>`;
   F.innerHTML = `<div class="tot"><span>Sous-total</span><span>${P(st)}</span></div>
     <div class="tot"><span>Livraison</span><span>${z ? (liv ? P(liv) : "Offerte") : "—"}</span></div>
@@ -438,6 +441,7 @@ function panier() {
     if (!c.nom) return toast("Indiquez votre nom"), $("#cNom").focus();
     if (c.tel.replace(/\D/g, "").length < 8) return toast("Numéro de téléphone invalide"), $("#cTel").focus();
     if (c.zone === "") return toast("Choisissez une zone de livraison"), $("#cZone").focus();
+    if (!modes.length) return toast("Aucun paiement possible pour cette zone");
     $("#valider").disabled = true; $("#valider").textContent = "Envoi…";
     const t = totaux();
     const d = new Date();
