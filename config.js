@@ -12,13 +12,13 @@ window.XOROMO_CONFIG = {
      (voir LISEZMOI.md).
      Copiez ici les valeurs de : Console Firebase > Paramètres du
      projet > Vos applications > Application Web > Configuration. */
-  firebase: {
-    apiKey: "",
+    firebase: {
+    apiKey: "AIzaSyAkXH21SPK991W9p6PUQsKOnGD86kBUbQ0",
     authDomain: "xoromo-egf.firebaseapp.com",
     projectId: "xoromo-egf",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: ""
+    storageBucket: "xoromo-egf.firebasestorage.app",
+    messagingSenderId: "307089819430",
+    appId: "1:307089819430:web:534b0e4a6fd1d0da2823e7"
   },
 
   /* ---------- 2. Code admin du mode simple ----------
