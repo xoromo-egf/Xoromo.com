@@ -164,6 +164,7 @@ function vProduits() {
   $("#pq").oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; vProduits(); const n = $("#pq"); n.focus(); n.setSelectionRange(pos, pos); };
   $("#add").onclick = () => editer(null);
   document.querySelectorAll("[data-e]").forEach(x => x.onclick = () => editer(x.dataset.e));
+  if (fb) bandeauRecup();
 }
 
 let ouvert = false;
@@ -274,6 +275,23 @@ function editer(id) {
     await DB.supprimerProduit(id); S.produits = await DB.getProduits(); fermer(); vProduits(); toast("Produit supprimé");
   };
   ouvrir();
+}
+
+async function bandeauRecup() {
+  const d = await DB.lireModeSimple();
+  if (!d.local) return;
+  const ids = new Set(S.produits.map(p => p.id));
+  const manquants = d.produits.filter(p => !String(p.id).startsWith("exemple-") && !ids.has(p.id));
+  if (!manquants.length || S.tab !== "produits") return;
+  const div = document.createElement("div");
+  div.className = "alerte"; div.style.background = "#e1f3ea"; div.style.borderColor = "#a9d9c1";
+  div.innerHTML = `📦 <b>${manquants.length} produit(s)</b> du mode simple trouvé(s) sur cet appareil.<button class="btn sm acc" style="margin-top:8px;width:100%">Les transférer en ligne</button>`;
+  $("#main").prepend(div);
+  div.querySelector("button").onclick = async e => {
+    e.target.disabled = true; e.target.textContent = "Transfert…";
+    try { await DB.enregistrerPlusieurs(manquants); await charger(); toast(manquants.length + " produit(s) transféré(s) ✓"); }
+    catch (er) { console.error(er); toast("Erreur : compte non autorisé ou règles Firestore"); e.target.disabled = false; e.target.textContent = "Réessayer"; }
+  };
 }
 
 async function vTransfert() {
