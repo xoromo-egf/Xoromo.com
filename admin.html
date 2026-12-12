@@ -152,6 +152,7 @@ function vProduits() {
   const l = S.produits.filter(p => !S.q || (p.nom + " " + p.categorie).toLowerCase().includes(S.q.toLowerCase()))
     .sort((a, b) => (b.actif - a.actif) || a.nom.localeCompare(b.nom, "fr"));
   const actifs = S.produits.filter(p => p.actif).length, rupt = S.produits.filter(p => p.actif && p.stock === 0).length;
+  if (fb && !S.produits.length) return vTransfert();
   $("#main").innerHTML = bandeauPublier() + `
     <div class="stats"><div><b>${actifs}</b><small>en ligne</small></div><div><b>${S.produits.length - actifs}</b><small>masqués</small></div><div><b>${rupt}</b><small>épuisés</small></div></div>
     <div class="bar"><input class="in" id="pq" placeholder="Rechercher…" value="${esc(S.q)}"></div>
@@ -273,6 +274,24 @@ function editer(id) {
     await DB.supprimerProduit(id); S.produits = await DB.getProduits(); fermer(); vProduits(); toast("Produit supprimé");
   };
   ouvrir();
+}
+
+async function vTransfert() {
+  const d = await DB.lireModeSimple();
+  const vrais = d.produits.filter(p => !String(p.id).startsWith("exemple-")).length;
+  $("#main").innerHTML = `<div class="panel"><h2>Bienvenue dans le mode en ligne 🎉</h2>
+    <p>Votre boutique Firebase est vide. Transférez votre catalogue actuel en un geste :</p>
+    <p><b>${d.produits.length}</b> produit(s) trouvé(s)${d.local ? " sur cet appareil" : " dans catalogue.json"}, dont <b>${d.produits.length - vrais}</b> exemple(s), ainsi que vos paramètres (zones, numéros, logo…).</p>
+    <div class="sw-r"><span>Inclure les produits d'exemple</span><input type="checkbox" id="tEx" ${vrais ? "" : "checked"}></div>
+    <button class="btn acc block" id="tGo" style="margin-top:8px">Transférer vers Firebase</button>
+    <button class="btn ghost block" id="tVide" style="margin-top:8px">Commencer avec une boutique vide</button></div>
+    <p style="font-size:13px;color:var(--muted);padding:0 4px">Astuce : faites ce transfert sur l'appareil où vous avez modifié vos produits en mode simple.</p>`;
+  $("#tGo").onclick = async () => {
+    $("#tGo").disabled = true; $("#tGo").textContent = "Transfert…";
+    try { const n = await DB.transfererVersFirebase($("#tEx").checked); await charger(); toast(n + " produit(s) transféré(s) ✓"); }
+    catch (e) { console.error(e); toast("Erreur : vérifiez les règles Firestore"); $("#tGo").disabled = false; $("#tGo").textContent = "Transférer vers Firebase"; }
+  };
+  $("#tVide").onclick = () => editer(null);
 }
 
 /* ---------- Commandes ---------- */

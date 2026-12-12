@@ -211,6 +211,21 @@ export const DB = {
     sessionStorage.removeItem("xoromo-admin");
   },
 
+  /* ---------- Passage du mode simple à Firebase ---------- */
+  async lireModeSimple() {
+    const cat = await this._catalogueJson();
+    const produits = (lsGet(LS.produits, null) || cat.produits || []).map(normaliserProduit);
+    const parametres = lsGet(LS.params, null) || cat.parametres || {};
+    return { produits, parametres, local: !!lsGet(LS.produits, null) };
+  },
+  async transfererVersFirebase(inclureExemples) {
+    const { produits, parametres } = await this.lireModeSimple();
+    const liste = produits.filter(p => inclureExemples || !String(p.id).startsWith("exemple-"));
+    if (liste.length) await this.enregistrerPlusieurs(liste);
+    if (parametres && Object.keys(parametres).length) await this.enregistrerParametres(fusionParams(parametres));
+    return liste.length;
+  },
+
   /* ---------- Mode simple : publication ---------- */
   aDesModifsLocales() { return this.mode === "local" && !!lsGet(LS.modifie, false); },
   async exporterCatalogue() {
