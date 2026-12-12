@@ -36,7 +36,7 @@ main{padding:16px 0 100px}
 .stats div{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--sh)}
 .stats b{display:block;font-size:20px;font-family:var(--disp)}
 .stats small{color:var(--muted);font-size:12px}
-.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;background:var(--acc);color:#fff;font-size:30px;box-shadow:0 6px 20px rgba(224,120,42,.45)}
+.fab{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:58px;height:58px;border-radius:50%;background:var(--gold-grad);color:#fff;font-size:30px;box-shadow:0 6px 20px rgba(140,111,47,.45)}
 .imgs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .imgs div{width:76px;height:76px;border-radius:10px;overflow:hidden;position:relative;background:#f1ebe0}
 .imgs img{width:100%;height:100%;object-fit:cover}
@@ -62,7 +62,7 @@ main{padding:16px 0 100px}
 .login{max-width:380px;margin:60px auto;padding:0 16px}
 .login .panel{padding:24px}
 .mode{font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.15)}
-.alerte{background:#fff4e5;border:1px solid #f3cf9d;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.alerte{background:#faf3e2;border:1px solid #e2cf9f;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px}
 code{background:#f1ebe0;padding:1px 6px;border-radius:5px;font-size:13px}
 </style>
 </head>
@@ -109,7 +109,7 @@ const $ = s => document.querySelector(s);
 const S = { tab: "produits", produits: [], p: {}, commandes: [], q: "", filtreCmd: "" };
 const P = n => prixF(n, S.p.devise || "FCFA");
 const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2600); };
-const COULEURS = ["#e0782a","#1f7a5a","#7b4bb7","#c0392b","#2a6fb0","#a6772c","#3c3a52","#d0537a"];
+const COULEURS = ["#b3944a","#1f7a5a","#7b4bb7","#c0392b","#2a6fb0","#a6772c","#3c3a52","#d0537a"];
 const coul = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
 const vis = p => p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : `<div class="ph" style="background:${coul(p.categorie)}">${esc((p.nom || "?").charAt(0).toUpperCase())}</div>`;
 

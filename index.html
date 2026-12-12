@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.annonce{background:var(--ink);color:#f5e9d8;font-size:13px;text-align:center;padding:8px 12px}
+.annonce{background:var(--ink);color:#e8d39a;font-size:13px;text-align:center;padding:8px 12px}
 header.top{position:sticky;top:0;z-index:50;background:rgba(251,246,238,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:10px;height:64px}
 .logo{font-family:var(--disp);font-weight:700;font-size:24px;letter-spacing:-.01em;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
@@ -37,7 +37,7 @@ header.top .wrap{display:flex;align-items:center;gap:10px;height:64px}
 
 .hero{padding:28px 0 8px}
 .hero h1{font-family:var(--disp);font-size:clamp(30px,7vw,52px);line-height:1.05;font-weight:600;letter-spacing:-.02em;max-width:14ch}
-.hero h1 em{font-style:italic;color:var(--acc)}
+.hero h1 em{font-style:italic;color:var(--acc);background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .hero p{color:var(--ink2);margin:12px 0 18px;max-width:46ch}
 .trust{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .trust span{font-size:13px;background:var(--card);border:1px solid var(--line);padding:6px 11px;border-radius:999px;color:var(--ink2)}
@@ -217,7 +217,7 @@ const savePanier = () => { localStorage.setItem("xoromo-panier", JSON.stringify(
 const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 2200); };
 const waNum = () => String(S.p.whatsapp || "").replace(/\D/g, "");
 
-const COULEURS = ["#e0782a","#1f7a5a","#7b4bb7","#c0392b","#2a6fb0","#a6772c","#3c3a52","#d0537a"];
+const COULEURS = ["#b3944a","#1f7a5a","#7b4bb7","#c0392b","#2a6fb0","#a6772c","#3c3a52","#d0537a"];
 const coul = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return COULEURS[h % COULEURS.length]; };
 const visuel = (p, i = 0) => p.images && p.images[i]
   ? `<img src="${esc(p.images[i])}" alt="${esc(p.nom)}" loading="lazy">`
@@ -429,7 +429,7 @@ function panier() {
     ${z && z.adresseLibre ? `<label class="f"><span>Ville et adresse exacte *</span><textarea class="in" id="cVille" rows="2" placeholder="Ex : Thiès, quartier Médina Fall, près de la grande mosquée">${esc(c.ville || "")}</textarea></label>` : ""}
     <label class="f"><span>${z && z.adresseLibre ? "Autre précision (facultatif)" : "Adresse / point de repère"}</span><input class="in" id="cAdr" value="${esc(c.adresse || "")}" placeholder="Quartier, rue, repère…"></label>
     <div style="font-size:13px;font-weight:600;color:var(--ink2);margin:6px 0">Paiement</div>
-    ${z && z.livraisonOK === false && p.paiementLivraison !== false ? `<div class="box" style="margin:0 0 10px;font-size:14px;background:var(--acc-l);border-color:#f3cf9d">ℹ️ Pour <b>${esc(z.nom)}</b>, le paiement se fait <b>avant l'expédition</b> par Wave ou Orange Money.</div>` : ""}
+    ${z && z.livraisonOK === false && p.paiementLivraison !== false ? `<div class="box" style="margin:0 0 10px;font-size:14px;background:var(--acc-l);border-color:#e2cf9f">ℹ️ Pour <b>${esc(z.nom)}</b>, le paiement se fait <b>avant l'expédition</b> par Wave ou Orange Money.</div>` : ""}
     ${modes.length ? `<div class="paym">${modes.map(([v, t]) => `<label><input type="radio" name="pay" value="${v}" ${c.paiement === v ? "checked" : ""}> ${t}</label>`).join("")}</div>`
       : `<div class="box" style="margin:0 0 10px;font-size:14px">Aucun moyen de paiement disponible pour cette zone. Contactez-nous sur WhatsApp.</div>`}
     <label class="f"><span>Note (taille, couleur, heure de livraison…)</span><textarea class="in" id="cNote">${esc(c.note || "")}</textarea></label>`;
